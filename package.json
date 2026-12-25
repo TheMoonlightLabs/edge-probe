@@ -1,0 +1,17 @@
+{
+  "name": "edge-probe",
+  "version": "0.1.0",
+  "description": "Zero-dependency HTTP/JSON contract & health probe CLI, Cloudflare Worker, and Web Inspector.",
+  "type": "module",
+  "main": "src/probe.js",
+  "bin": {
+    "edge-probe": "./src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "MIT"
+}
