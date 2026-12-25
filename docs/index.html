@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>edge-probe — HTTP/JSON Contract Inspector</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 780px; margin: 2rem auto; padding: 0 1rem; background: #0d1117; color: #e6edf3; }
+    h1 { color: #58a6ff; margin-bottom: 0.25rem; }
+    .sub { color: #8b949e; margin-bottom: 1.5rem; }
+    label { display: block; margin-top: 1rem; font-weight: 600; font-size: 0.9rem; }
+    input, textarea { width: 100%; padding: 0.6rem; margin-top: 0.3rem; background: #161b22; border: 1px solid #30363d; color: #e6edf3; border-radius: 6px; font-family: monospace; box-sizing: border-box; }
+    button { margin-top: 1rem; padding: 0.65rem 1.2rem; background: #238636; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #2ea043; }
+    pre { background: #161b22; border: 1px solid #30363d; padding: 1rem; border-radius: 6px; overflow-x: auto; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>edge-probe</h1>
+  <div class="sub">Zero-dependency HTTP/JSON contract &amp; health probe (<a href="https://github.com/TheMoonlightLabs/edge-probe" style="color:#58a6ff">GitHub</a>)</div>
+
+  <label>Target URL</label>
+  <input id="url" value="https://an-kai-edge-probe.moonlightlabs.workers.dev/" />
+
+  <label>Expected Status</label>
+  <input id="status" type="number" value="200" />
+
+  <label>JSON Schema (optional)</label>
+  <textarea id="schema" rows="5">{"type":"object","required":["service","version"],"properties":{"service":{"type":"string"},"version":{"type":"string"}}}</textarea>
+
+  <button id="run">Run Probe</button>
+  <pre id="out">Ready.</pre>
+
+  <script>
+    const WORKER = "https://an-kai-edge-probe.moonlightlabs.workers.dev/probe";
+    document.getElementById("run").onclick = async () => {
+      const out = document.getElementById("out");
+      out.textContent = "Probing...";
+      let schema = null;
+      const rawSchema = document.getElementById("schema").value.trim();
+      if (rawSchema) {
+        try { schema = JSON.parse(rawSchema); } catch (e) { out.textContent = "Invalid schema JSON: " + e.message; return; }
+      }
+      try {
+        const res = await fetch(WORKER, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url: document.getElementById("url").value.trim(),
+            expectStatus: Number(document.getElementById("status").value) || 200,
+            checkCors: true,
+            schema
+          })
+        });
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        out.textContent = "Error: " + err.message;
+      }
+    };
+  </script>
+</body>
+</html>
